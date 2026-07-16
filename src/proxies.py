@@ -8,6 +8,7 @@ def fetch_daily_ohlc(ticker, start, end = None) -> pd.DataFrame:
     return df
 
 def parkinson_variance(df: pd.DataFrame) -> pd.Series:
+    
 
     log_hl = np.log(df['High']/df['Low'])
     rv = (log_hl ** 2 ) / (4 * np.log(2))
