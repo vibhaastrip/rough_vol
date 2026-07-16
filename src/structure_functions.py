@@ -36,3 +36,31 @@ def estimate_H(log_sigma,
             "unconstrained_intercept": c,
             "H_through_origin": H_origin,
         }
+
+def block_bootstrap_H(log_sigma,
+                      block_size = 250,
+                      n_bootstrap = 200,
+                      q_values = np.array([0.5,1,1.5,2,3]),
+                      deltas = np.arange(1,31),
+                      seed = 0):
+    rng = np.random.default_rng(seed)
+    values = log_sigma.values
+    n = len(values)
+    n_blocks = n // block_size
+
+    blocks = [values[i*block_size:(i+1) * block_size] for i in range(n_blocks)]
+
+    H_estimates =[]
+    for b in range(n_bootstrap):
+        chosen_idx = rng.integers(0, n_blocks, size = n_blocks)
+        resamples = np.concatenate([blocks[i] for i in chosen_idx])
+        resampled_series = pd.Series(resamples)
+
+        try:
+            result = estimate_H(resampled_series, q_values=q_values, deltas=deltas)
+            H_estimates.append(result['H_through_origin'])
+        except Exception:
+            continue
+
+    return np.array(H_estimates)
+
